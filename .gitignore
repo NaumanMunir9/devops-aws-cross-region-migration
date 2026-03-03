@@ -1,0 +1,60 @@
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.backup
+*.tfplan
+terraform.tfvars
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# AWS credentials and keys
+*.pem
+*.key
+*.p12
+.aws/
+credentials
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Migration manifests (contain live resource IDs — add to .gitignore for shared repos)
+logs/
+!logs/.gitkeep
+
+# Instance mapping (contains your actual infra topology — never commit)
+config/instance-mapping.json
+!config/instance-mapping.json.example
+
+# Database dumps
+*.sql
+*.sql.gz
+*.dump
+
+# Shell script temp files
+*.tmp
+*.bak
+/tmp/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python (if any helper scripts)
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/

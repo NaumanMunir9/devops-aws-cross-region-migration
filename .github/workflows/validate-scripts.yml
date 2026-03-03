@@ -1,0 +1,100 @@
+name: Validate Scripts and Terraform
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  shellcheck:
+    name: ShellCheck — Lint all bash scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: sudo apt-get install -y shellcheck
+
+      - name: Run shellcheck on all scripts
+        run: |
+          find scripts/ database/ -name "*.sh" | while read -r script; do
+            echo "Checking: $script"
+            shellcheck --severity=warning "$script"
+          done
+
+      - name: Check all scripts are executable (warn only)
+        run: |
+          find scripts/ database/ -name "*.sh" | while read -r script; do
+            if [[ ! -x "$script" ]]; then
+              echo "WARNING: $script is not executable"
+            fi
+          done
+
+  terraform-validate:
+    name: Terraform — Format and Validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.7"
+
+      - name: Terraform Format Check
+        working-directory: terraform
+        run: terraform fmt -check -recursive
+        # Fails if any .tf file is not properly formatted
+
+      - name: Terraform Init (no backend)
+        working-directory: terraform
+        run: |
+          terraform init \
+            -backend=false \
+            -input=false
+
+      - name: Terraform Validate
+        working-directory: terraform
+        run: terraform validate
+
+      - name: Terraform Init — VPC module
+        working-directory: terraform/modules/vpc
+        run: terraform init -backend=false
+
+      - name: Terraform Validate — VPC module
+        working-directory: terraform/modules/vpc
+        run: terraform validate
+
+      - name: Terraform Init — Security Groups module
+        working-directory: terraform/modules/security-groups
+        run: terraform init -backend=false
+
+      - name: Terraform Validate — Security Groups module
+        working-directory: terraform/modules/security-groups
+        run: terraform validate
+
+  json-validate:
+    name: Validate JSON config examples
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate instance-mapping.json.example
+        run: jq empty config/instance-mapping.json.example
+
+  markdown-check:
+    name: Check Markdown files exist
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify required documentation
+        run: |
+          for f in README.md architecture.md runbook/CUTOVER_RUNBOOK.md; do
+            if [[ ! -f "$f" ]]; then
+              echo "ERROR: Missing required doc: $f"
+              exit 1
+            fi
+            echo "OK: $f"
+          done

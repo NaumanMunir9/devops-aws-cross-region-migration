@@ -1,0 +1,26 @@
+[
+  {
+    "source_instance_id": "i-0abc1234567890abc",
+    "instance_type_override": "t3.medium",
+    "target_subnet_id": "subnet-REPLACE_WITH_TERRAFORM_OUTPUT",
+    "security_group_ids": ["sg-REPLACE_WITH_TERRAFORM_OUTPUT"],
+    "key_name": "my-target-keypair",
+    "iam_instance_profile": "MyAppServerRole",
+    "name_tag": "app-server-1"
+  },
+  {
+    "source_instance_id": "i-0def9876543210def",
+    "target_subnet_id": "subnet-REPLACE_WITH_TERRAFORM_OUTPUT",
+    "security_group_ids": ["sg-REPLACE_WITH_TERRAFORM_OUTPUT"],
+    "key_name": "my-target-keypair",
+    "name_tag": "app-server-2"
+  },
+  {
+    "source_instance_id": "i-0xyz1234567890xyz",
+    "instance_type_override": "t3.small",
+    "target_subnet_id": "subnet-REPLACE_WITH_TERRAFORM_OUTPUT_PUBLIC",
+    "security_group_ids": ["sg-REPLACE_WITH_WEB_SG_ID"],
+    "key_name": "my-target-keypair",
+    "name_tag": "web-server-1"
+  }
+]

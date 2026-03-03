@@ -1,0 +1,30 @@
+# target.tfvars.example
+# Copy to terraform.tfvars (gitignored) and fill in your values.
+# This file mirrors the VPC layout from the source region.
+
+project_name = "cross-region-migration"
+environment  = "production"
+
+source_region = "us-east-1"
+target_region = "eu-west-1"
+
+# Match your source VPC CIDR exactly to avoid route table conflicts
+vpc_cidr = "10.0.0.0/16"
+
+# One subnet per AZ — must not overlap with vpc_cidr subnets in source
+public_subnet_cidrs  = ["10.0.1.0/24", "10.0.2.0/24"]
+private_subnet_cidrs = ["10.0.10.0/24", "10.0.11.0/24"]
+db_subnet_cidrs      = ["10.0.20.0/24", "10.0.21.0/24"]
+
+# Explicit AZ list — or leave empty to auto-detect
+availability_zones = ["eu-west-1a", "eu-west-1b"]
+
+# true = one NAT GW per AZ (HA, recommended for prod), false = single NAT GW
+enable_nat_gateway_per_az = true
+
+# CIDR allowed SSH to bastion — your office/VPN CIDR
+management_cidr = "203.0.113.0/24"
+
+# DB ports — only change if your source uses non-standard ports
+db_port_mysql    = 3306
+db_port_postgres = 5432
